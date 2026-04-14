@@ -3,351 +3,293 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Task Manager</title>
+  <title>Northstar Task Manager</title>
   <style>
-    :root {
-      --bg: #f5efe6;
-      --surface: rgba(255, 252, 247, 0.92);
-      --surface-strong: #fffdf8;
-      --text: #1f2933;
-      --muted: #52606d;
-      --accent: #0b6e4f;
-      --accent-alt: #d97706;
-      --danger: #b42318;
-      --border: rgba(31, 41, 51, 0.12);
-      --shadow: 0 24px 60px rgba(31, 41, 51, 0.12);
-      --radius: 22px;
-      --font-display: Georgia, "Times New Roman", serif;
-      --font-body: "Trebuchet MS", "Segoe UI", sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: var(--font-body);
-      color: var(--text);
-      background:
-        radial-gradient(circle at top left, rgba(217, 119, 6, 0.18), transparent 35%),
-        radial-gradient(circle at top right, rgba(11, 110, 79, 0.22), transparent 30%),
-        linear-gradient(180deg, #faf6ef 0%, #f2e9dc 100%);
-    }
-
-    .page {
-      width: min(1100px, calc(100% - 32px));
-      margin: 32px auto;
-      display: grid;
-      gap: 24px;
-    }
-
-    .hero, .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
-    }
-
-    .hero { padding: 32px; display: grid; gap: 16px; }
-    .hero h1 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(2.2rem, 5vw, 4rem);
-      line-height: 0.95;
-      letter-spacing: -0.04em;
-    }
-    .hero p { margin: 0; max-width: 62ch; color: var(--muted); }
-
-    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; }
-    .panel { padding: 24px; }
-    h2 { margin-top: 0; font-family: var(--font-display); font-size: 1.6rem; }
-    form, .stack { display: grid; gap: 14px; }
-    label { display: grid; gap: 8px; font-size: 0.95rem; color: var(--muted); }
-    input, textarea, button { font: inherit; }
-
-    input, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(31, 41, 51, 0.14);
-      background: var(--surface-strong);
-      color: var(--text);
-    }
-
-    textarea { min-height: 120px; resize: vertical; }
-
-    button {
-      border: 0;
-      border-radius: 999px;
-      padding: 12px 18px;
-      color: white;
-      background: linear-gradient(135deg, var(--accent) 0%, #11795a 100%);
-      cursor: pointer;
-      transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
-      box-shadow: 0 16px 32px rgba(11, 110, 79, 0.2);
-    }
-
-    button.secondary {
-      background: linear-gradient(135deg, var(--accent-alt) 0%, #f59e0b 100%);
-      box-shadow: 0 16px 32px rgba(217, 119, 6, 0.2);
-    }
-
-    button.ghost {
-      background: #ffffff;
-      color: var(--text);
-      border: 1px solid var(--border);
-      box-shadow: none;
-    }
-
-    button:hover { transform: translateY(-1px); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-    .status { min-height: 24px; color: var(--muted); font-size: 0.95rem; }
-    .status.error { color: var(--danger); }
-    .list { display: grid; gap: 16px; }
-
-    .task {
-      padding: 18px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(31, 41, 51, 0.1);
-      display: grid;
-      gap: 14px;
-      animation: rise 260ms ease;
-    }
-
-    .task header {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: flex-start;
-    }
-
-    .task h3 { margin: 0; font-size: 1.15rem; }
-    .meta { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .pill {
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      background: rgba(11, 110, 79, 0.1);
-      color: var(--accent);
-    }
-
-    .pill.warn { background: rgba(217, 119, 6, 0.14); color: #9a6700; }
-    .pill.done { background: rgba(17, 121, 90, 0.16); color: #0d5b43; }
-    .assign-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .assign-row input { flex: 1 1 220px; }
-
-    .empty {
-      padding: 24px;
-      text-align: center;
-      color: var(--muted);
-      border: 1px dashed rgba(31, 41, 51, 0.2);
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.45);
-    }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-width: 900px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+    :root{--bg:#f7f1e8;--card:rgba(255,251,245,.82);--strong:#fffdfa;--text:#1b2730;--muted:#647481;--line:rgba(27,39,48,.12);--green:#0e775d;--green2:#084d3d;--gold:#d18b2b;--red:#b42318;--shadow:0 24px 70px rgba(27,39,48,.14);--r1:30px;--r2:20px;--r3:14px;--display:Georgia,"Times New Roman",serif;--body:"Trebuchet MS","Segoe UI",sans-serif}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:var(--body);color:var(--text);background:radial-gradient(circle at top left,rgba(209,139,43,.15),transparent 25%),radial-gradient(circle at top right,rgba(14,119,93,.18),transparent 28%),linear-gradient(180deg,#fcf8f2,#efe2d3)}
+    .app{width:min(1240px,calc(100% - 24px));margin:20px auto 34px;display:grid;gap:22px}
+    .hero,.panel,.modal-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r1);box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+    .hero{padding:30px;display:grid;gap:22px;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;right:-80px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(14,119,93,.22),transparent 68%)}
+    .hero-top,.title-row,.toolbar,.row,.meta,.actions,.assign-row,.pagination{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .hero-top{justify-content:space-between;align-items:flex-start}
+    .eyebrow,.pill,.badge{display:inline-flex;align-items:center;border-radius:999px}
+    .eyebrow{padding:8px 13px;background:rgba(255,255,255,.7);border:1px solid rgba(27,39,48,.08);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    h1,h2,h3,h4{margin:0;font-family:var(--display);letter-spacing:-.03em} h1{margin-top:14px;font-size:clamp(2.8rem,7vw,5rem);line-height:.92;max-width:11ch} h2{font-size:1.8rem} h3{font-size:1.35rem} h4{font-size:1.15rem}
+    .sub,.hero p,.task p{color:var(--muted);line-height:1.6}.hero p{margin:0;max-width:62ch}
+    .hero-box{min-width:260px;max-width:300px;padding:18px 18px 16px;border-radius:24px;background:linear-gradient(180deg,#172129,#0f171d);color:#faf6f0}
+    .hero-box .label{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(250,246,240,.7)} .hero-box strong{display:block;margin-top:8px;font-size:2rem;font-family:var(--display)} .hero-box p{margin-top:8px;color:rgba(250,246,240,.72)}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{padding:16px;border-radius:22px;background:rgba(255,255,255,.66);border:1px solid rgba(27,39,48,.08)} .stat span{display:block;color:var(--muted)} .stat strong{display:block;margin-top:8px;font-size:1.9rem;font-family:var(--display)}
+    .grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:22px;align-items:start}.panel{padding:24px}
+    .title-row{justify-content:space-between;margin-bottom:14px}.badge{padding:8px 12px;background:rgba(255,255,255,.75);border:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+    form,.stack,.board{display:grid;gap:14px}.field-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    label{display:grid;gap:8px;color:var(--muted);font-size:.94rem} input,select,textarea,button{font:inherit}
+    input,select,textarea{width:100%;padding:13px 14px;border-radius:var(--r3);border:1px solid rgba(27,39,48,.16);background:var(--strong);color:var(--text)} textarea{min-height:120px;resize:vertical}
+    button{border:0;border-radius:999px;padding:12px 18px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--green),var(--green2));box-shadow:0 16px 32px rgba(14,119,93,.24);transition:transform .18s ease,opacity .18s ease} button:hover{transform:translateY(-1px)} button:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+    .secondary{background:linear-gradient(135deg,#e0a14a,var(--gold));box-shadow:0 16px 32px rgba(209,139,43,.22)} .ghost{background:rgba(255,255,255,.82);color:var(--text);border:1px solid var(--line);box-shadow:none} .danger{background:linear-gradient(135deg,#cf5a4c,#a61f15);box-shadow:0 16px 32px rgba(180,35,24,.2)}
+    .toolbar{margin-bottom:12px}.toolbar input[type="search"]{flex:1 1 260px}.toolbar select,.toolbar input[type="text"]{flex:1 1 150px}
+    .status{min-height:22px;color:var(--muted);font-size:.95rem}.status.error{color:var(--red)}
+    .task-list{display:grid;gap:14px}.task{padding:18px;border-radius:24px;background:rgba(255,255,255,.82);border:1px solid rgba(27,39,48,.08);box-shadow:0 14px 28px rgba(27,39,48,.08);display:grid;gap:12px;position:relative;animation:rise .22s ease}.task:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:24px 0 0 24px;background:linear-gradient(180deg,var(--green),rgba(14,119,93,.2))}.task.done:before{background:linear-gradient(180deg,#145f4f,rgba(20,95,79,.2))}
+    .task header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.task p{margin:6px 0 0}
+    .pill{padding:7px 11px;font-size:.82rem;background:rgba(14,119,93,.08);color:var(--green2)} .pill.warn{background:rgba(209,139,43,.14);color:#8b5a09}.pill.neutral{background:rgba(27,39,48,.06);color:var(--muted)}
+    .assign-row input{flex:1 1 180px}.empty,.timeline-card{padding:18px;border-radius:18px;background:rgba(255,255,255,.62);border:1px solid rgba(27,39,48,.08);color:var(--muted);line-height:1.6}
+    .timeline{display:grid;gap:10px}.timeline-card strong{display:block;margin-bottom:6px;color:var(--text)}
+    .modal{position:fixed;inset:0;background:rgba(10,18,24,.42);display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modal-card{width:min(540px,100%);padding:22px}
+    @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @media (max-width:1080px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:720px){.app{width:min(100% - 16px,1240px)}.hero,.panel,.modal-card{padding-left:18px;padding-right:18px}.stats,.field-grid{grid-template-columns:1fr}h1{max-width:none}}
   </style>
 </head>
 <body>
-  <main class="page">
+  <main class="app">
     <section class="hero">
-      <h1>Plan work without losing the thread.</h1>
-      <p>Create tasks, assign owners, and close work from a single lightweight page powered by the Task Manager API.</p>
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">Task Operations Desk</span>
+          <h1>Northstar keeps every task moving.</h1>
+          <p>A polished Task Manager workspace for creating, assigning, editing, completing, searching, and deleting tasks. It sits on top of the same API, but feels much closer to a real product demo.</p>
+        </div>
+        <aside class="hero-box">
+          <span class="label">Workspace status</span>
+          <strong id="hero-number">0</strong>
+          <p id="hero-copy">Loading the board and preparing your task snapshot.</p>
+        </aside>
+      </div>
+      <div class="row">
+        <button id="seed-btn" type="button">Seed Demo Tasks</button>
+        <button class="ghost" id="refresh-btn" type="button">Refresh Board</button>
+        <button class="secondary" id="due-soon-btn" type="button">Focus Due Soon</button>
+      </div>
+      <section class="stats">
+        <article class="stat"><span>Total tasks</span><strong id="stat-total">0</strong></article>
+        <article class="stat"><span>Open work</span><strong id="stat-open">0</strong></article>
+        <article class="stat"><span>Completed</span><strong id="stat-done">0</strong></article>
+        <article class="stat"><span>Assigned</span><strong id="stat-assigned">0</strong></article>
+      </section>
     </section>
 
     <section class="grid">
-      <article class="panel">
-        <h2>Create Task</h2>
-        <form id="task-form">
-          <label>Title<input id="title" name="title" maxlength="100" required></label>
-          <label>Description<textarea id="description" name="description" maxlength="500"></textarea></label>
-          <label>Due Date<input id="dueDate" name="dueDate" type="datetime-local"></label>
-          <button type="submit">Create Task</button>
-        </form>
-        <p class="status" id="form-status"></p>
-      </article>
+      <aside class="stack">
+        <article class="panel">
+          <div class="title-row">
+            <div><h2>Create Task</h2><div class="sub">Capture work with due date and owner details.</div></div>
+          </div>
+          <form id="task-form">
+            <label>Title<input id="title" maxlength="100" required placeholder="Launch onboarding checklist"></label>
+            <label>Description<textarea id="description" maxlength="500" placeholder="Scope, delivery notes, or rollout details"></textarea></label>
+            <div class="field-grid">
+              <label>Due date<input id="dueDate" type="datetime-local"></label>
+              <label>Assignee<input id="assignee" maxlength="100" placeholder="Aarav"></label>
+            </div>
+            <button type="submit">Create Task</button>
+          </form>
+          <p class="status" id="form-status"></p>
+        </article>
 
-      <article class="panel">
-        <div class="toolbar">
-          <button class="ghost" id="refresh-btn" type="button">Refresh</button>
-          <input id="search-input" type="search" placeholder="Search title or description">
-          <button class="secondary" id="search-btn" type="button">Search</button>
-          <button class="ghost" id="clear-search-btn" type="button">Clear</button>
+        <article class="panel">
+          <div class="title-row">
+            <div><h3>Upcoming Focus</h3><div class="sub">The next three tasks that deserve attention.</div></div>
+          </div>
+          <div class="timeline" id="timeline"></div>
+        </article>
+      </aside>
+
+      <section class="panel">
+        <div class="title-row">
+          <div><h2>Operations Board</h2><div class="sub">Filter, sort, edit, assign, complete, and delete without leaving the page.</div></div>
+          <span class="badge" id="visible-count">0 visible</span>
         </div>
+
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="Search title or description">
+          <button class="secondary" id="search-btn" type="button">Search API</button>
+          <button class="ghost" id="clear-btn" type="button">Clear</button>
+          <select id="status-filter">
+            <option value="all">All statuses</option>
+            <option value="open">Open only</option>
+            <option value="completed">Completed only</option>
+          </select>
+          <input id="assignee-filter" type="text" placeholder="Filter by assignee">
+          <select id="sort">
+            <option value="updated">Recently updated</option>
+            <option value="due">Nearest due date</option>
+            <option value="title">Title A-Z</option>
+            <option value="created">Newest created</option>
+          </select>
+          <select id="page-size">
+            <option value="6">6 per page</option>
+            <option value="9" selected>9 per page</option>
+            <option value="12">12 per page</option>
+          </select>
+        </div>
+
+        <div class="pagination">
+          <button class="ghost" id="prev-btn" type="button">Previous</button>
+          <span class="badge" id="page-indicator">Page 1</span>
+          <button class="ghost" id="next-btn" type="button">Next</button>
+        </div>
+
         <p class="status" id="list-status"></p>
-        <div class="list" id="task-list"></div>
-      </article>
+        <div class="board">
+          <div class="task-list" id="task-list"></div>
+        </div>
+      </section>
     </section>
   </main>
 
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div class="title-row">
+        <div><h3>Edit Task</h3><div class="sub">Update task details directly from the board.</div></div>
+        <button class="ghost" id="close-modal" type="button">Close</button>
+      </div>
+      <form id="edit-form">
+        <input id="edit-id" type="hidden">
+        <label>Title<input id="edit-title" maxlength="100" required></label>
+        <label>Description<textarea id="edit-description" maxlength="500"></textarea></label>
+        <div class="field-grid">
+          <label>Due date<input id="edit-dueDate" type="datetime-local"></label>
+          <label>Status<select id="edit-completed"><option value="false">Open</option><option value="true">Completed</option></select></label>
+        </div>
+        <button type="submit">Save Changes</button>
+      </form>
+      <p class="status" id="edit-status"></p>
+    </div>
+  </div>
+
   <script>
-    const taskForm = document.getElementById("task-form");
-    const taskList = document.getElementById("task-list");
-    const formStatus = document.getElementById("form-status");
-    const listStatus = document.getElementById("list-status");
-    const searchInput = document.getElementById("search-input");
-    const refreshBtn = document.getElementById("refresh-btn");
-    const searchBtn = document.getElementById("search-btn");
-    const clearSearchBtn = document.getElementById("clear-search-btn");
+    const state={tasks:[],query:"",page:1,dueSoonOnly:false};
+    const $=id=>document.getElementById(id);
+    const els={form:$("task-form"),list:$("task-list"),timeline:$("timeline"),formStatus:$("form-status"),listStatus:$("list-status"),editStatus:$("edit-status"),modal:$("modal"),search:$("search"),assigneeFilter:$("assignee-filter"),statusFilter:$("status-filter"),sort:$("sort"),pageSize:$("page-size")};
 
-    function setStatus(element, message, isError = false) {
-      element.textContent = message;
-      element.classList.toggle("error", isError);
-    }
+    const setStatus=(el,msg="",err=false)=>{el.textContent=msg;el.classList.toggle("error",err);};
+    const localInput=iso=>iso?new Date(new Date(iso).getTime()-new Date(iso).getTimezoneOffset()*60000).toISOString().slice(0,16):"";
+    const niceDate=iso=>iso?new Date(iso).toLocaleString():"No due date";
+    const dueText=iso=>{if(!iso)return"No deadline";const days=Math.ceil((new Date(iso)-Date.now())/86400000);if(days<0)return`${Math.abs(days)} day${Math.abs(days)===1?"":"s"} overdue`;if(days===0)return"Due today";if(days===1)return"Due tomorrow";return`Due in ${days} days`;};
+    const dueSoon=task=>task.dueDate&&!task.completed&&new Date(task.dueDate)-Date.now()<=259200000&&new Date(task.dueDate)-Date.now()>=0;
 
-    function formatDueDate(value) {
-      return value ? new Date(value).toLocaleString() : "No due date";
-    }
+    async function api(url,options={}){const res=await fetch(url,options);const txt=await res.text();const data=txt?JSON.parse(txt):null;if(!res.ok){throw new Error((data&&data.error)||(data&&data.errors&&data.errors[0])||"Request failed.");}return data;}
 
-    async function fetchTasks(query = "") {
-      setStatus(listStatus, "Loading tasks...");
-      const url = query ? `/tasks/search?q=${encodeURIComponent(query)}` : "/tasks";
-      const response = await fetch(url);
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || "Failed to load tasks.");
+    async function loadTasks(){
+      setStatus(els.listStatus,"Loading tasks...");
+      try{
+        const endpoint=state.query?`/tasks/search?q=${encodeURIComponent(state.query)}`:"/tasks?page=1&limit=100";
+        const data=await api(endpoint);
+        state.tasks=Array.isArray(data)?data:data.tasks;
+        render();
+        setStatus(els.listStatus,`${state.tasks.length} task${state.tasks.length===1?"":"s"} loaded.`);
+      }catch(error){
+        state.tasks=[];render();setStatus(els.listStatus,error.message,true);
       }
-
-      const data = await response.json();
-      return Array.isArray(data) ? data : data.tasks;
     }
 
-    function renderTasks(tasks) {
-      if (!tasks.length) {
-        taskList.innerHTML = '<div class="empty">No tasks found yet. Create one to get started.</div>';
-        return;
-      }
+    function visibleData(){
+      let items=[...state.tasks];
+      const status=els.statusFilter.value;
+      const assignee=els.assigneeFilter.value.trim().toLowerCase();
+      if(status==="open")items=items.filter(t=>!t.completed);
+      if(status==="completed")items=items.filter(t=>t.completed);
+      if(assignee)items=items.filter(t=>(t.assignee||"").toLowerCase().includes(assignee));
+      if(state.dueSoonOnly)items=items.filter(dueSoon);
+      items.sort((a,b)=>{
+        if(els.sort.value==="due"){const at=a.dueDate?new Date(a.dueDate).getTime():Number.MAX_SAFE_INTEGER;const bt=b.dueDate?new Date(b.dueDate).getTime():Number.MAX_SAFE_INTEGER;return at-bt;}
+        if(els.sort.value==="title")return a.title.localeCompare(b.title);
+        if(els.sort.value==="created")return new Date(b.createdAt)-new Date(a.createdAt);
+        return new Date(b.updatedAt)-new Date(a.updatedAt);
+      });
+      const size=Number(els.pageSize.value),pages=Math.max(1,Math.ceil(items.length/size));state.page=Math.min(state.page,pages);
+      return{all:items,pageItems:items.slice((state.page-1)*size,state.page*size),pages};
+    }
 
-      taskList.innerHTML = "";
+    function updateHero(){
+      const total=state.tasks.length,done=state.tasks.filter(t=>t.completed).length,open=total-done,assigned=state.tasks.filter(t=>t.assignee).length;
+      $("stat-total").textContent=total;$("stat-open").textContent=open;$("stat-done").textContent=done;$("stat-assigned").textContent=assigned;
+      $("hero-number").textContent=open;$("hero-copy").textContent=open?`${open} active task${open===1?"":"s"} still need momentum.`:"Everything is complete. The board is clear.";
+      const upcoming=state.tasks.filter(t=>t.dueDate&&!t.completed).sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate)).slice(0,3);
+      els.timeline.innerHTML=upcoming.length?upcoming.map(t=>`<div class="timeline-card"><strong>${t.title}</strong><span>${dueText(t.dueDate)} · ${t.assignee||"Unassigned"}</span></div>`).join(""):`<div class="timeline-card"><strong>No upcoming tasks yet</strong><span>Create a few tasks to populate the timeline.</span></div>`;
+    }
 
-      tasks.forEach((task) => {
-        const container = document.createElement("article");
-        container.className = "task";
-        const assignee = task.assignee ? `Assigned to ${task.assignee}` : "Unassigned";
-        const statusClass = task.completed ? "done" : "warn";
-        const statusLabel = task.completed ? "Completed" : "Open";
-
-        container.innerHTML = `
+    function render(){
+      updateHero();
+      const {all,pageItems,pages}=visibleData();
+      $("visible-count").textContent=`${all.length} visible`;
+      $("page-indicator").textContent=`Page ${state.page} of ${pages}`;
+      $("prev-btn").disabled=state.page===1;$("next-btn").disabled=state.page===pages;
+      if(!pageItems.length){els.list.innerHTML=`<div class="empty">No tasks match the current view. Clear filters, search again, or create something new.</div>`;return;}
+      els.list.innerHTML=pageItems.map(task=>`
+        <article class="task ${task.completed?"done":""}">
           <header>
-            <div>
-              <h3>${task.title}</h3>
-              <p>${task.description || "No description provided."}</p>
-            </div>
-            <span class="pill ${statusClass}">${statusLabel}</span>
+            <div><h4>${task.title}</h4><p>${task.description||"No description provided."}</p></div>
+            <span class="pill ${task.completed?"":"warn"}">${task.completed?"Completed":"Open"}</span>
           </header>
           <div class="meta">
-            <span class="pill">${assignee}</span>
-            <span class="pill">${formatDueDate(task.dueDate)}</span>
+            <span class="pill neutral">${task.assignee?`Assigned to ${task.assignee}`:"Unassigned"}</span>
+            <span class="pill ${task.completed?"":"warn"}">${dueText(task.dueDate)}</span>
+            <span class="pill neutral">${niceDate(task.dueDate)}</span>
           </div>
           <div class="assign-row">
-            <input type="text" maxlength="100" placeholder="Assign user" data-assign-input="${task.id}">
-            <button type="button" class="secondary" data-assign-btn="${task.id}">Assign</button>
-            <button type="button" data-complete-btn="${task.id}" ${task.completed ? "disabled" : ""}>Mark Complete</button>
+            <input id="assign-${task.id}" type="text" maxlength="100" placeholder="Assign user">
+            <button type="button" class="secondary" data-action="assign" data-id="${task.id}">Assign</button>
           </div>
-        `;
-
-        taskList.appendChild(container);
-      });
-
-      taskList.querySelectorAll("[data-complete-btn]").forEach((button) => {
-        button.addEventListener("click", async () => {
-          try {
-            setStatus(listStatus, "Updating task...");
-            const response = await fetch(`/tasks/${button.dataset.completeBtn}/complete`, { method: "PATCH" });
-            const data = await response.json();
-            if (!response.ok) {
-              throw new Error(data.error || "Unable to complete task.");
-            }
-            await loadTasks(searchInput.value.trim());
-          } catch (error) {
-            setStatus(listStatus, error.message, true);
-          }
-        });
-      });
-
-      taskList.querySelectorAll("[data-assign-btn]").forEach((button) => {
-        button.addEventListener("click", async () => {
-          const input = taskList.querySelector(`[data-assign-input="${button.dataset.assignBtn}"]`);
-          try {
-            setStatus(listStatus, "Assigning task...");
-            const response = await fetch(`/tasks/${button.dataset.assignBtn}/assign`, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ assignee: input.value })
-            });
-            const data = await response.json();
-            if (!response.ok) {
-              throw new Error((data.errors && data.errors[0]) || data.error || "Unable to assign task.");
-            }
-            input.value = "";
-            await loadTasks(searchInput.value.trim());
-          } catch (error) {
-            setStatus(listStatus, error.message, true);
-          }
-        });
-      });
+          <div class="actions">
+            <button type="button" data-action="edit" data-id="${task.id}">Edit</button>
+            <button type="button" class="ghost" data-action="complete" data-id="${task.id}" ${task.completed?"disabled":""}>Mark Complete</button>
+            <button type="button" class="danger" data-action="delete" data-id="${task.id}">Delete</button>
+          </div>
+        </article>
+      `).join("");
     }
 
-    async function loadTasks(query = "") {
-      try {
-        const tasks = await fetchTasks(query);
-        renderTasks(tasks);
-        setStatus(listStatus, `${tasks.length} task${tasks.length === 1 ? "" : "s"} loaded.`);
-      } catch (error) {
-        taskList.innerHTML = "";
-        setStatus(listStatus, error.message, true);
-      }
+    async function createTask(event){
+      event.preventDefault();setStatus(els.formStatus,"Creating task...");
+      const due=$("dueDate").value,assignee=$("assignee").value.trim(),payload={title:$("title").value,description:$("description").value};
+      if(due)payload.dueDate=new Date(due).toISOString(); if(assignee)payload.assignee=assignee;
+      try{await api("/tasks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});els.form.reset();setStatus(els.formStatus,"Task created successfully.");state.page=1;await loadTasks();}catch(error){setStatus(els.formStatus,error.message,true);}
     }
 
-    taskForm.addEventListener("submit", async (event) => {
+    function openModal(task){$("edit-id").value=task.id;$("edit-title").value=task.title;$("edit-description").value=task.description||"";$("edit-dueDate").value=localInput(task.dueDate);$("edit-completed").value=String(task.completed);setStatus(els.editStatus,"");els.modal.classList.add("open");}
+    function closeModal(){els.modal.classList.remove("open");}
+
+    async function saveEdit(event){
       event.preventDefault();
-      setStatus(formStatus, "Creating task...");
+      const due=$("edit-dueDate").value,payload={title:$("edit-title").value,description:$("edit-description").value,completed:$("edit-completed").value==="true",dueDate:due?new Date(due).toISOString():null};
+      try{setStatus(els.editStatus,"Saving changes...");await api(`/tasks/${$("edit-id").value}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});closeModal();await loadTasks();}catch(error){setStatus(els.editStatus,error.message,true);}
+    }
 
-      const dueDateValue = document.getElementById("dueDate").value;
-      const payload = {
-        title: document.getElementById("title").value,
-        description: document.getElementById("description").value
-      };
+    async function seedDemo(){
+      const items=[
+        {title:"Publish release notes",description:"Summarize shipped work for internal stakeholders.",assignee:"Ishita",dueDate:new Date(Date.now()+86400000).toISOString()},
+        {title:"QA mobile onboarding flow",description:"Verify sign-up, assignment, and completion flows on a small viewport.",assignee:"Rohan",dueDate:new Date(Date.now()+172800000).toISOString()},
+        {title:"Backfill API docs",description:"Add concise request examples for the task endpoints.",dueDate:new Date(Date.now()+345600000).toISOString()}
+      ];
+      try{setStatus(els.listStatus,"Seeding demo tasks...");for(const item of items){await api("/tasks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(item)});}await loadTasks();}catch(error){setStatus(els.listStatus,error.message,true);}
+    }
 
-      if (dueDateValue) {
-        payload.dueDate = new Date(dueDateValue).toISOString();
-      }
+    async function boardAction(event){
+      const btn=event.target.closest("[data-action]"); if(!btn)return;
+      const id=Number(btn.dataset.id),task=state.tasks.find(t=>t.id===id); if(!task)return;
+      try{
+        if(btn.dataset.action==="assign"){await api(`/tasks/${id}/assign`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({assignee:$(`assign-${id}`).value})});}
+        if(btn.dataset.action==="complete"){await api(`/tasks/${id}/complete`,{method:"PATCH"});}
+        if(btn.dataset.action==="delete"){if(!window.confirm(`Delete "${task.title}"?`))return;await api(`/tasks/${id}`,{method:"DELETE"});}
+        if(btn.dataset.action==="edit"){openModal(task);return;}
+        await loadTasks();
+      }catch(error){setStatus(els.listStatus,error.message,true);}
+    }
 
-      try {
-        const response = await fetch("/tasks", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error((data.errors && data.errors[0]) || data.error || "Unable to create task.");
-        }
-        taskForm.reset();
-        setStatus(formStatus, "Task created successfully.");
-        await loadTasks(searchInput.value.trim());
-      } catch (error) {
-        setStatus(formStatus, error.message, true);
-      }
-    });
-
-    refreshBtn.addEventListener("click", () => loadTasks(searchInput.value.trim()));
-    searchBtn.addEventListener("click", () => loadTasks(searchInput.value.trim()));
-    clearSearchBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      loadTasks();
-    });
-
+    els.form.addEventListener("submit",createTask);
+    $("edit-form").addEventListener("submit",saveEdit);
+    els.list.addEventListener("click",boardAction);
+    $("close-modal").addEventListener("click",closeModal);
+    els.modal.addEventListener("click",e=>{if(e.target===els.modal)closeModal();});
+    $("refresh-btn").addEventListener("click",()=>loadTasks());
+    $("seed-btn").addEventListener("click",seedDemo);
+    $("due-soon-btn").addEventListener("click",()=>{state.dueSoonOnly=!state.dueSoonOnly;state.page=1;render();$("due-soon-btn").textContent=state.dueSoonOnly?"Show All Tasks":"Focus Due Soon";});
+    $("search-btn").addEventListener("click",()=>{state.query=els.search.value.trim();state.page=1;loadTasks();});
+    $("clear-btn").addEventListener("click",()=>{state.query="";state.dueSoonOnly=false;els.search.value="";els.assigneeFilter.value="";els.statusFilter.value="all";state.page=1;loadTasks();$("due-soon-btn").textContent="Focus Due Soon";});
+    els.search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();state.query=els.search.value.trim();state.page=1;loadTasks();}});
+    [els.assigneeFilter,els.statusFilter,els.sort,els.pageSize].forEach(el=>el.addEventListener("input",()=>{state.page=1;render();}));
+    $("prev-btn").addEventListener("click",()=>{state.page=Math.max(1,state.page-1);render();});
+    $("next-btn").addEventListener("click",()=>{const total=Math.max(1,Math.ceil(visibleData().all.length/Number(els.pageSize.value)));state.page=Math.min(total,state.page+1);render();});
     loadTasks();
   </script>
 </body>
