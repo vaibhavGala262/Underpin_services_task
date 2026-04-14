@@ -1,0 +1,17 @@
+{
+  "name": "underpin-services-task-manager",
+  "version": "1.0.0",
+  "description": "Task Manager API assignment",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest --coverage --runInBand"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "jest": "^30.0.0",
+    "supertest": "^7.1.1"
+  }
+}

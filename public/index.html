@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <style>
+    :root {
+      --bg: #f5efe6;
+      --surface: rgba(255, 252, 247, 0.92);
+      --surface-strong: #fffdf8;
+      --text: #1f2933;
+      --muted: #52606d;
+      --accent: #0b6e4f;
+      --accent-alt: #d97706;
+      --danger: #b42318;
+      --border: rgba(31, 41, 51, 0.12);
+      --shadow: 0 24px 60px rgba(31, 41, 51, 0.12);
+      --radius: 22px;
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-body: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(217, 119, 6, 0.18), transparent 35%),
+        radial-gradient(circle at top right, rgba(11, 110, 79, 0.22), transparent 30%),
+        linear-gradient(180deg, #faf6ef 0%, #f2e9dc 100%);
+    }
+
+    .page {
+      width: min(1100px, calc(100% - 32px));
+      margin: 32px auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero { padding: 32px; display: grid; gap: 16px; }
+    .hero h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+    .hero p { margin: 0; max-width: 62ch; color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; }
+    .panel { padding: 24px; }
+    h2 { margin-top: 0; font-family: var(--font-display); font-size: 1.6rem; }
+    form, .stack { display: grid; gap: 14px; }
+    label { display: grid; gap: 8px; font-size: 0.95rem; color: var(--muted); }
+    input, textarea, button { font: inherit; }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(31, 41, 51, 0.14);
+      background: var(--surface-strong);
+      color: var(--text);
+    }
+
+    textarea { min-height: 120px; resize: vertical; }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent) 0%, #11795a 100%);
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+      box-shadow: 0 16px 32px rgba(11, 110, 79, 0.2);
+    }
+
+    button.secondary {
+      background: linear-gradient(135deg, var(--accent-alt) 0%, #f59e0b 100%);
+      box-shadow: 0 16px 32px rgba(217, 119, 6, 0.2);
+    }
+
+    button.ghost {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .status { min-height: 24px; color: var(--muted); font-size: 0.95rem; }
+    .status.error { color: var(--danger); }
+    .list { display: grid; gap: 16px; }
+
+    .task {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(31, 41, 51, 0.1);
+      display: grid;
+      gap: 14px;
+      animation: rise 260ms ease;
+    }
+
+    .task header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .task h3 { margin: 0; font-size: 1.15rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(11, 110, 79, 0.1);
+      color: var(--accent);
+    }
+
+    .pill.warn { background: rgba(217, 119, 6, 0.14); color: #9a6700; }
+    .pill.done { background: rgba(17, 121, 90, 0.16); color: #0d5b43; }
+    .assign-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .assign-row input { flex: 1 1 220px; }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed rgba(31, 41, 51, 0.2);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Plan work without losing the thread.</h1>
+      <p>Create tasks, assign owners, and close work from a single lightweight page powered by the Task Manager API.</p>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>Create Task</h2>
+        <form id="task-form">
+          <label>Title<input id="title" name="title" maxlength="100" required></label>
+          <label>Description<textarea id="description" name="description" maxlength="500"></textarea></label>
+          <label>Due Date<input id="dueDate" name="dueDate" type="datetime-local"></label>
+          <button type="submit">Create Task</button>
+        </form>
+        <p class="status" id="form-status"></p>
+      </article>
+
+      <article class="panel">
+        <div class="toolbar">
+          <button class="ghost" id="refresh-btn" type="button">Refresh</button>
+          <input id="search-input" type="search" placeholder="Search title or description">
+          <button class="secondary" id="search-btn" type="button">Search</button>
+          <button class="ghost" id="clear-search-btn" type="button">Clear</button>
+        </div>
+        <p class="status" id="list-status"></p>
+        <div class="list" id="task-list"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const taskForm = document.getElementById("task-form");
+    const taskList = document.getElementById("task-list");
+    const formStatus = document.getElementById("form-status");
+    const listStatus = document.getElementById("list-status");
+    const searchInput = document.getElementById("search-input");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const searchBtn = document.getElementById("search-btn");
+    const clearSearchBtn = document.getElementById("clear-search-btn");
+
+    function setStatus(element, message, isError = false) {
+      element.textContent = message;
+      element.classList.toggle("error", isError);
+    }
+
+    function formatDueDate(value) {
+      return value ? new Date(value).toLocaleString() : "No due date";
+    }
+
+    async function fetchTasks(query = "") {
+      setStatus(listStatus, "Loading tasks...");
+      const url = query ? `/tasks/search?q=${encodeURIComponent(query)}` : "/tasks";
+      const response = await fetch(url);
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Failed to load tasks.");
+      }
+
+      const data = await response.json();
+      return Array.isArray(data) ? data : data.tasks;
+    }
+
+    function renderTasks(tasks) {
+      if (!tasks.length) {
+        taskList.innerHTML = '<div class="empty">No tasks found yet. Create one to get started.</div>';
+        return;
+      }
+
+      taskList.innerHTML = "";
+
+      tasks.forEach((task) => {
+        const container = document.createElement("article");
+        container.className = "task";
+        const assignee = task.assignee ? `Assigned to ${task.assignee}` : "Unassigned";
+        const statusClass = task.completed ? "done" : "warn";
+        const statusLabel = task.completed ? "Completed" : "Open";
+
+        container.innerHTML = `
+          <header>
+            <div>
+              <h3>${task.title}</h3>
+              <p>${task.description || "No description provided."}</p>
+            </div>
+            <span class="pill ${statusClass}">${statusLabel}</span>
+          </header>
+          <div class="meta">
+            <span class="pill">${assignee}</span>
+            <span class="pill">${formatDueDate(task.dueDate)}</span>
+          </div>
+          <div class="assign-row">
+            <input type="text" maxlength="100" placeholder="Assign user" data-assign-input="${task.id}">
+            <button type="button" class="secondary" data-assign-btn="${task.id}">Assign</button>
+            <button type="button" data-complete-btn="${task.id}" ${task.completed ? "disabled" : ""}>Mark Complete</button>
+          </div>
+        `;
+
+        taskList.appendChild(container);
+      });
+
+      taskList.querySelectorAll("[data-complete-btn]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          try {
+            setStatus(listStatus, "Updating task...");
+            const response = await fetch(`/tasks/${button.dataset.completeBtn}/complete`, { method: "PATCH" });
+            const data = await response.json();
+            if (!response.ok) {
+              throw new Error(data.error || "Unable to complete task.");
+            }
+            await loadTasks(searchInput.value.trim());
+          } catch (error) {
+            setStatus(listStatus, error.message, true);
+          }
+        });
+      });
+
+      taskList.querySelectorAll("[data-assign-btn]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const input = taskList.querySelector(`[data-assign-input="${button.dataset.assignBtn}"]`);
+          try {
+            setStatus(listStatus, "Assigning task...");
+            const response = await fetch(`/tasks/${button.dataset.assignBtn}/assign`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ assignee: input.value })
+            });
+            const data = await response.json();
+            if (!response.ok) {
+              throw new Error((data.errors && data.errors[0]) || data.error || "Unable to assign task.");
+            }
+            input.value = "";
+            await loadTasks(searchInput.value.trim());
+          } catch (error) {
+            setStatus(listStatus, error.message, true);
+          }
+        });
+      });
+    }
+
+    async function loadTasks(query = "") {
+      try {
+        const tasks = await fetchTasks(query);
+        renderTasks(tasks);
+        setStatus(listStatus, `${tasks.length} task${tasks.length === 1 ? "" : "s"} loaded.`);
+      } catch (error) {
+        taskList.innerHTML = "";
+        setStatus(listStatus, error.message, true);
+      }
+    }
+
+    taskForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setStatus(formStatus, "Creating task...");
+
+      const dueDateValue = document.getElementById("dueDate").value;
+      const payload = {
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value
+      };
+
+      if (dueDateValue) {
+        payload.dueDate = new Date(dueDateValue).toISOString();
+      }
+
+      try {
+        const response = await fetch("/tasks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error((data.errors && data.errors[0]) || data.error || "Unable to create task.");
+        }
+        taskForm.reset();
+        setStatus(formStatus, "Task created successfully.");
+        await loadTasks(searchInput.value.trim());
+      } catch (error) {
+        setStatus(formStatus, error.message, true);
+      }
+    });
+
+    refreshBtn.addEventListener("click", () => loadTasks(searchInput.value.trim()));
+    searchBtn.addEventListener("click", () => loadTasks(searchInput.value.trim()));
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      loadTasks();
+    });
+
+    loadTasks();
+  </script>
+</body>
+</html>
